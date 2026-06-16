@@ -97,7 +97,9 @@ fun MessageBubble(message: Message, modifier: Modifier = Modifier) {
 
                     else -> SelectionContainer {
                         Text(
-                            text = message.content,
+                            // Some models emit leading newlines before their first
+                            // token; trim them so the text has no gap above it.
+                            text = message.content.trimStart(),
                             color = textColor,
                             style = MaterialTheme.typography.bodyLarge,
                         )
