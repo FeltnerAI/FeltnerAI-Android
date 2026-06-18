@@ -164,3 +164,168 @@ data class ApiError(
     val code: String,
     val message: String,
 )
+
+// ---- Setup (first-run) --------------------------------------------------------
+
+@Serializable
+data class SetupStatus(
+    val complete: Boolean,
+)
+
+@Serializable
+data class ProviderDraft(
+    val name: String,
+    @SerialName("base_url") val baseUrl: String,
+    @SerialName("api_key") val apiKey: String? = null,
+    @SerialName("additional_headers") val additionalHeaders: Map<String, String>? = null,
+)
+
+@Serializable
+data class SetupRequest(
+    @SerialName("server_name") val serverName: String,
+    @SerialName("public_url") val publicUrl: String? = null,
+    @SerialName("accent_color") val accentColor: String? = null,
+    val username: String,
+    val email: String? = null,
+    val password: String,
+    val provider: ProviderDraft? = null,
+)
+
+// ---- Admin: users -------------------------------------------------------------
+
+@Serializable
+data class CreateUserRequest(
+    val username: String,
+    val email: String? = null,
+    val password: String,
+    val role: Role,
+)
+
+@Serializable
+data class UpdateUserRequest(
+    val username: String? = null,
+    val email: String? = null,
+    val role: Role? = null,
+    val disabled: Boolean? = null,
+    @SerialName("replacement_password") val replacementPassword: String? = null,
+)
+
+// ---- Admin: providers ---------------------------------------------------------
+
+@Serializable
+data class Provider(
+    val id: String,
+    val name: String,
+    @SerialName("base_url") val baseUrl: String,
+    @SerialName("has_api_key") val hasApiKey: Boolean,
+    @SerialName("additional_header_names") val additionalHeaderNames: List<String> = emptyList(),
+    val enabled: Boolean,
+    @SerialName("created_at") val createdAt: String,
+)
+
+@Serializable
+data class CreateProviderRequest(
+    val name: String,
+    @SerialName("base_url") val baseUrl: String,
+    @SerialName("api_key") val apiKey: String? = null,
+    @SerialName("additional_headers") val additionalHeaders: Map<String, String> = emptyMap(),
+    val enabled: Boolean = true,
+)
+
+@Serializable
+data class UpdateProviderRequest(
+    val name: String? = null,
+    @SerialName("base_url") val baseUrl: String? = null,
+    @SerialName("api_key") val apiKey: String? = null,
+    @SerialName("clear_api_key") val clearApiKey: Boolean? = null,
+    @SerialName("additional_headers") val additionalHeaders: Map<String, String>? = null,
+    val enabled: Boolean? = null,
+)
+
+@Serializable
+data class ConnectionTestResponse(
+    val ok: Boolean,
+    val message: String,
+    val models: List<String> = emptyList(),
+)
+
+// ---- Admin: models ------------------------------------------------------------
+
+@Serializable
+data class ConfigureModelRequest(
+    @SerialName("upstream_id") val upstreamId: String,
+    @SerialName("display_name") val displayName: String,
+    val enabled: Boolean = true,
+    @SerialName("is_default") val isDefault: Boolean = false,
+)
+
+@Serializable
+data class UpdateModelRequest(
+    @SerialName("upstream_id") val upstreamId: String? = null,
+    @SerialName("display_name") val displayName: String? = null,
+    val enabled: Boolean? = null,
+    @SerialName("is_default") val isDefault: Boolean? = null,
+)
+
+// ---- Admin: server settings ---------------------------------------------------
+
+@Serializable
+data class ServerSettings(
+    @SerialName("public_url") val publicUrl: String? = null,
+    @SerialName("trusted_proxies") val trustedProxies: List<String> = emptyList(),
+    @SerialName("data_dir") val dataDir: String,
+    @SerialName("startup_supported") val startupSupported: Boolean,
+    @SerialName("start_at_login") val startAtLogin: Boolean,
+    @SerialName("lmstudio_cli_path") val lmstudioCliPath: String? = null,
+)
+
+@Serializable
+data class UpdateServerSettingsRequest(
+    @SerialName("public_url") val publicUrl: String? = null,
+    @SerialName("trusted_proxies") val trustedProxies: List<String>? = null,
+    @SerialName("start_at_login") val startAtLogin: Boolean? = null,
+    @SerialName("lmstudio_cli_path") val lmstudioCliPath: String? = null,
+)
+
+// ---- Admin: LM Studio ---------------------------------------------------------
+
+@Serializable
+data class LmStudioModel(
+    val id: String,
+    @SerialName("display_name") val displayName: String? = null,
+    @SerialName("size_bytes") val sizeBytes: Long? = null,
+)
+
+@Serializable
+data class LmStudioStatus(
+    @SerialName("cli_available") val cliAvailable: Boolean,
+    @SerialName("cli_path") val cliPath: String? = null,
+    val version: String? = null,
+    @SerialName("server_running") val serverRunning: Boolean,
+    @SerialName("server_url") val serverUrl: String? = null,
+    val downloaded: List<LmStudioModel> = emptyList(),
+    val loaded: List<LmStudioModel> = emptyList(),
+    val message: String? = null,
+)
+
+@Serializable
+enum class LmStudioServerAction {
+    @SerialName("start") START,
+    @SerialName("stop") STOP,
+}
+
+@Serializable
+data class LmStudioServerRequest(
+    val action: LmStudioServerAction,
+)
+
+@Serializable
+data class LmStudioLoadRequest(
+    val model: String,
+    @SerialName("context_length") val contextLength: Int? = null,
+)
+
+@Serializable
+data class LmStudioUnloadRequest(
+    val model: String? = null,
+)

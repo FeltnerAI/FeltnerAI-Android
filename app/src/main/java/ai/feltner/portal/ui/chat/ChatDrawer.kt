@@ -17,9 +17,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apartment
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -37,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -49,7 +57,8 @@ fun ChatDrawer(
     onSelect: (String) -> Unit,
     onRename: (Chat) -> Unit,
     onDelete: (Chat) -> Unit,
-    onOpenSettings: () -> Unit,
+    isAdmin: Boolean,
+    onNavigate: (String) -> Unit,
 ) {
     ModalDrawerSheet {
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
@@ -92,15 +101,35 @@ fun ChatDrawer(
             }
 
             HorizontalDivider()
-            NavigationDrawerItem(
-                label = { Text("Settings & account") },
-                selected = false,
-                icon = { Icon(Icons.Default.MoreVert, contentDescription = null) },
-                onClick = onOpenSettings,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            )
+            DrawerNavItem("Settings", Icons.Default.Settings) { onNavigate("settings") }
+            if (isAdmin) {
+                Text(
+                    text = "ADMINISTRATION",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 28.dp, top = 12.dp, bottom = 4.dp),
+                )
+                DrawerNavItem("Users", Icons.Default.People) { onNavigate("admin/users") }
+                DrawerNavItem("Providers", Icons.Default.Apartment) { onNavigate("admin/providers") }
+                DrawerNavItem("Models", Icons.Default.SmartToy) { onNavigate("admin/models") }
+                DrawerNavItem("LM Studio", Icons.Default.Memory) { onNavigate("admin/lmstudio") }
+                DrawerNavItem("Server", Icons.Default.Dns) { onNavigate("admin/server") }
+                Spacer(Modifier.height(8.dp))
+            }
         }
     }
+}
+
+@Composable
+private fun DrawerNavItem(label: String, icon: ImageVector, onClick: () -> Unit) {
+    NavigationDrawerItem(
+        label = { Text(label) },
+        selected = false,
+        icon = { Icon(icon, contentDescription = null) },
+        onClick = onClick,
+        modifier = Modifier.padding(horizontal = 12.dp),
+    )
 }
 
 @Composable

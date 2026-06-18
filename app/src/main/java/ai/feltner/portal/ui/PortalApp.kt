@@ -1,11 +1,10 @@
 package ai.feltner.portal.ui
 
-import ai.feltner.portal.ui.chat.ChatScreen
-import ai.feltner.portal.ui.chat.ChatViewModel
 import ai.feltner.portal.ui.screens.ChangePasswordScreen
 import ai.feltner.portal.ui.screens.ConnectScreen
 import ai.feltner.portal.ui.screens.LoadingScreen
 import ai.feltner.portal.ui.screens.LoginScreen
+import ai.feltner.portal.ui.screens.SetupScreen
 import ai.feltner.portal.ui.theme.FeltnerPortalTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -42,6 +41,18 @@ fun PortalApp() {
                         onDismissError = appViewModel::clearError,
                     )
 
+                    Gate.SETUP -> SetupScreen(
+                        branding = state.branding,
+                        baseUrl = state.baseUrl,
+                        busy = state.busy,
+                        error = state.error,
+                        testResult = state.setupTest,
+                        onTestProvider = appViewModel::testSetupProvider,
+                        onSubmit = appViewModel::completeSetup,
+                        onChangeServer = appViewModel::disconnect,
+                        onDismissError = appViewModel::clearError,
+                    )
+
                     Gate.LOGIN -> LoginScreen(
                         branding = state.branding,
                         baseUrl = state.baseUrl,
@@ -60,18 +71,14 @@ fun PortalApp() {
                         onDismissError = appViewModel::clearError,
                     )
 
-                    Gate.CHAT -> {
-                        val chatViewModel: ChatViewModel =
-                            viewModel(factory = PortalViewModelFactory.factory)
-                        ChatScreen(
-                            chatViewModel = chatViewModel,
-                            user = state.user,
-                            branding = state.branding,
-                            onSetTheme = appViewModel::setTheme,
-                            onLogout = appViewModel::logout,
-                            onDisconnect = appViewModel::disconnect,
-                        )
-                    }
+                    Gate.CHAT -> MainShell(
+                        user = state.user,
+                        branding = state.branding,
+                        isAdmin = state.isAdmin,
+                        onSetTheme = appViewModel::setTheme,
+                        onLogout = appViewModel::logout,
+                        onDisconnect = appViewModel::disconnect,
+                    )
                 }
             }
         }

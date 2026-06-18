@@ -2,20 +2,37 @@ package ai.feltner.portal.data
 
 import ai.feltner.portal.data.remote.Chat
 import ai.feltner.portal.data.remote.ChangePasswordRequest
+import ai.feltner.portal.data.remote.ConfigureModelRequest
+import ai.feltner.portal.data.remote.ConnectionTestResponse
 import ai.feltner.portal.data.remote.CreateChatRequest
+import ai.feltner.portal.data.remote.CreateProviderRequest
+import ai.feltner.portal.data.remote.CreateUserRequest
 import ai.feltner.portal.data.remote.FeltnerApi
 import ai.feltner.portal.data.remote.GenerateRequest
+import ai.feltner.portal.data.remote.LmStudioLoadRequest
+import ai.feltner.portal.data.remote.LmStudioServerAction
+import ai.feltner.portal.data.remote.LmStudioServerRequest
+import ai.feltner.portal.data.remote.LmStudioStatus
+import ai.feltner.portal.data.remote.LmStudioUnloadRequest
 import ai.feltner.portal.data.remote.LoginRequest
 import ai.feltner.portal.data.remote.Message
 import ai.feltner.portal.data.remote.Model
 import ai.feltner.portal.data.remote.NetworkFactory
+import ai.feltner.portal.data.remote.Provider
+import ai.feltner.portal.data.remote.ProviderDraft
 import ai.feltner.portal.data.remote.ServerHandshake
+import ai.feltner.portal.data.remote.ServerSettings
+import ai.feltner.portal.data.remote.SetupRequest
 import ai.feltner.portal.data.remote.SseClient
 import ai.feltner.portal.data.remote.StreamEvent
 import ai.feltner.portal.data.remote.Theme
 import ai.feltner.portal.data.remote.TokenHolder
 import ai.feltner.portal.data.remote.UpdateChatRequest
+import ai.feltner.portal.data.remote.UpdateModelRequest
 import ai.feltner.portal.data.remote.UpdatePreferencesRequest
+import ai.feltner.portal.data.remote.UpdateProviderRequest
+import ai.feltner.portal.data.remote.UpdateServerSettingsRequest
+import ai.feltner.portal.data.remote.UpdateUserRequest
 import ai.feltner.portal.data.remote.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
@@ -150,6 +167,83 @@ class PortalRepository(
 
     suspend fun stop(chatId: String): Outcome<Unit> =
         runApi(json) { requireApi().stop(chatId) }
+
+    // ---- Setup (first-run) ----------------------------------------------------
+
+    suspend fun setupTestProvider(
+        token: String,
+        draft: ProviderDraft,
+    ): Outcome<ConnectionTestResponse> =
+        runApi(json) { apiFor(baseUrl()).setupTestProvider(token, draft) }
+
+    suspend fun completeSetup(token: String, request: SetupRequest): Outcome<Unit> =
+        runApi(json) { apiFor(baseUrl()).completeSetup(token, request) }
+
+    // ---- Admin: users ---------------------------------------------------------
+
+    suspend fun adminUsers(): Outcome<List<User>> = runApi(json) { requireApi().adminUsers() }
+
+    suspend fun createUser(request: CreateUserRequest): Outcome<User> =
+        runApi(json) { requireApi().createUser(request) }
+
+    suspend fun updateUser(id: String, request: UpdateUserRequest): Outcome<User> =
+        runApi(json) { requireApi().updateUser(id, request) }
+
+    suspend fun deleteUser(id: String): Outcome<Unit> =
+        runApi(json) { requireApi().deleteUser(id) }
+
+    // ---- Admin: providers -----------------------------------------------------
+
+    suspend fun adminProviders(): Outcome<List<Provider>> =
+        runApi(json) { requireApi().adminProviders() }
+
+    suspend fun createProvider(request: CreateProviderRequest): Outcome<Provider> =
+        runApi(json) { requireApi().createProvider(request) }
+
+    suspend fun updateProvider(id: String, request: UpdateProviderRequest): Outcome<Provider> =
+        runApi(json) { requireApi().updateProvider(id, request) }
+
+    suspend fun deleteProvider(id: String): Outcome<Unit> =
+        runApi(json) { requireApi().deleteProvider(id) }
+
+    suspend fun testProvider(id: String): Outcome<ConnectionTestResponse> =
+        runApi(json) { requireApi().testProvider(id) }
+
+    suspend fun configureModel(providerId: String, request: ConfigureModelRequest): Outcome<Model> =
+        runApi(json) { requireApi().configureModel(providerId, request) }
+
+    // ---- Admin: models --------------------------------------------------------
+
+    suspend fun adminModels(): Outcome<List<Model>> = runApi(json) { requireApi().adminModels() }
+
+    suspend fun updateModel(id: String, request: UpdateModelRequest): Outcome<Model> =
+        runApi(json) { requireApi().updateModel(id, request) }
+
+    suspend fun deleteModel(id: String): Outcome<Unit> =
+        runApi(json) { requireApi().deleteModel(id) }
+
+    // ---- Admin: server settings -----------------------------------------------
+
+    suspend fun serverSettings(): Outcome<ServerSettings> =
+        runApi(json) { requireApi().serverSettings() }
+
+    suspend fun updateServerSettings(
+        request: UpdateServerSettingsRequest,
+    ): Outcome<ServerSettings> = runApi(json) { requireApi().updateServerSettings(request) }
+
+    // ---- Admin: LM Studio -----------------------------------------------------
+
+    suspend fun lmStudioStatus(): Outcome<LmStudioStatus> =
+        runApi(json) { requireApi().lmStudioStatus() }
+
+    suspend fun lmStudioServer(action: LmStudioServerAction): Outcome<LmStudioStatus> =
+        runApi(json) { requireApi().lmStudioServer(LmStudioServerRequest(action)) }
+
+    suspend fun lmStudioLoad(model: String, contextLength: Int?): Outcome<LmStudioStatus> =
+        runApi(json) { requireApi().lmStudioLoad(LmStudioLoadRequest(model, contextLength)) }
+
+    suspend fun lmStudioUnload(model: String?): Outcome<LmStudioStatus> =
+        runApi(json) { requireApi().lmStudioUnload(LmStudioUnloadRequest(model)) }
 
     // ---- Streaming generation -------------------------------------------------
 

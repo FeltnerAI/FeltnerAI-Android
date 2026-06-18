@@ -2,6 +2,7 @@ package ai.feltner.portal.ui
 
 import ai.feltner.portal.PortalApplication
 import ai.feltner.portal.data.PortalRepository
+import ai.feltner.portal.ui.admin.AdminViewModel
 import ai.feltner.portal.ui.chat.ChatViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -14,6 +15,8 @@ object PortalViewModelFactory {
     val factory: ViewModelProvider.Factory = viewModelFactory {
         initializer { AppViewModel(repository(this)) }
         initializer { ChatViewModel(repository(this)) }
+        initializer { AdminViewModel(repository(this)) }
+        initializer { SettingsViewModel(repository(this)) }
     }
 
     private fun repository(extras: CreationExtras): PortalRepository =

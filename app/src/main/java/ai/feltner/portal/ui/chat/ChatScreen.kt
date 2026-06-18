@@ -3,8 +3,6 @@ package ai.feltner.portal.ui.chat
 import ai.feltner.portal.data.remote.Branding
 import ai.feltner.portal.data.remote.Chat
 import ai.feltner.portal.data.remote.MessageRole
-import ai.feltner.portal.data.remote.Theme
-import ai.feltner.portal.data.remote.User
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -30,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -38,7 +35,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,11 +52,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun ChatScreen(
     chatViewModel: ChatViewModel,
-    user: User?,
     branding: Branding,
-    onSetTheme: (Theme) -> Unit,
-    onLogout: () -> Unit,
-    onDisconnect: () -> Unit,
+    isAdmin: Boolean,
+    onNavigate: (String) -> Unit,
 ) {
     val state by chatViewModel.state.collectAsStateWithLifecycle()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -68,7 +62,6 @@ fun ChatScreen(
     val listState = rememberLazyListState()
 
     var input by remember { mutableStateOf("") }
-    var showSettings by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<Chat?>(null) }
     var deleteTarget by remember { mutableStateOf<Chat?>(null) }
     var modelMenuOpen by remember { mutableStateOf(false) }
@@ -98,9 +91,10 @@ fun ChatScreen(
                 },
                 onRename = { renameTarget = it },
                 onDelete = { deleteTarget = it },
-                onOpenSettings = {
-                    showSettings = true
+                isAdmin = isAdmin,
+                onNavigate = { route ->
                     scope.launch { drawerState.close() }
+                    onNavigate(route)
                 },
             )
         },
@@ -218,27 +212,6 @@ fun ChatScreen(
                     }
                 }
             }
-        }
-    }
-
-    if (showSettings) {
-        val sheetState = rememberModalBottomSheetState()
-        ModalBottomSheet(
-            onDismissRequest = { showSettings = false },
-            sheetState = sheetState,
-        ) {
-            SettingsSheetContent(
-                user = user,
-                onSetTheme = onSetTheme,
-                onLogout = {
-                    showSettings = false
-                    onLogout()
-                },
-                onDisconnect = {
-                    showSettings = false
-                    onDisconnect()
-                },
-            )
         }
     }
 
